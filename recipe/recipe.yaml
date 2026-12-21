@@ -6,6 +6,7 @@ context:
   go_mod: github.com/hashicorp/hcl
   go_build: go build -v -buildmode=pie -trimpath -modcacherw
   go_bin: "${{ '%LIBRARY_BIN%\\%PKG_NAME%.exe' if win else '$PREFIX/bin/$PKG_NAME' }}"
+  export: ${{ 'export' if unix else 'set' }}
 
 recipe:
   name: hcl-split
@@ -28,9 +29,8 @@ outputs:
         - go-licenses
     build:
       script:
-        env:
-          GOPATH: ${{ SRC_DIR }}
         content:
+          - ${{ export }} "GOPATH=${{ SRC_DIR }}"
           - cd ${{ go_mod }}/cmd/hclfmt
           - ${{ go_build }} -o "${{ go_bin }}"
           - go-licenses save . --save_path "${{ SRC_DIR }}/library_licenses" --ignore ${{ go_mod }}
@@ -52,9 +52,8 @@ outputs:
         - go-licenses
     build:
       script:
-        env:
-          GOPATH: ${{ SRC_DIR }}
         content:
+          - ${{ export }} "GOPATH=${{ SRC_DIR }}"
           - cd ${{ go_mod }}/cmd/hcldec
           - ${{ go_build }} -o "${{ go_bin }}"
           - go-licenses save . --save_path "${{ SRC_DIR }}/library_licenses" --ignore ${{ go_mod }}
