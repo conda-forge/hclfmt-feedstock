@@ -2,10 +2,11 @@
 schema_version: 1
 
 context:
-  version: 2.24.0
+  version: "2.26.0"
   go_mod: github.com/hashicorp/hcl
   go_build: go build -v -buildmode=pie -trimpath -modcacherw
-  go_bin: ${{ "%LIBRARY_BIN%\\%PKG_NAME%.exe" if win else "$PREFIX/bin/$PKG_NAME" }}
+  go_bin: "${{ '%LIBRARY_BIN%\\%PKG_NAME%.exe' if win else '$PREFIX/bin/$PKG_NAME' }}"
+  export: ${{ 'export' if unix else 'set' }}
 
 recipe:
   name: hcl-split
@@ -13,11 +14,11 @@ recipe:
 
 source:
   url: https://${{ go_mod }}/archive/v${{ version }}.tar.gz
-  sha256: 0eef23c176aeb7d6f2e7a93aa7bb66405ff38bb407bac0a1ecbab89b09c7c6cf
+  sha256: 9481c6554782c166687a4515a6d7f7c42a9d2c0dcb9c43ec61bec4dc19287c0c
   target_directory: ${{ go_mod }}
 
 build:
-  number: 1
+  number: 0
 
 outputs:
   - package:
@@ -28,9 +29,8 @@ outputs:
         - go-licenses
     build:
       script:
-        env:
-          GOPATH: ${{ SRC_DIR }}
         content:
+          - ${{ export }} "GOPATH=${{ SRC_DIR }}"
           - cd ${{ go_mod }}/cmd/hclfmt
           - ${{ go_build }} -o "${{ go_bin }}"
           - go-licenses save . --save_path "${{ SRC_DIR }}/library_licenses" --ignore ${{ go_mod }}
@@ -52,9 +52,8 @@ outputs:
         - go-licenses
     build:
       script:
-        env:
-          GOPATH: ${{ SRC_DIR }}
         content:
+          - ${{ export }} "GOPATH=${{ SRC_DIR }}"
           - cd ${{ go_mod }}/cmd/hcldec
           - ${{ go_build }} -o "${{ go_bin }}"
           - go-licenses save . --save_path "${{ SRC_DIR }}/library_licenses" --ignore ${{ go_mod }}
